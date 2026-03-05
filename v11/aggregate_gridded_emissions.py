@@ -13,10 +13,12 @@ from netCDF4 import Dataset
 from scipy.interpolate import interp1d
 from shapely.geometry import Point, Polygon
 
-sys.path.append("/Users/seancrowell/python_mods/utils")
-from utils import global_grid_area, run_function_in_parallel
+sys.path.append("/Users/scrowell/utils")
+from parallel import run_function_in_parallel
 
-conv_fac = 1e-15*365
+from utils import global_grid_area
+
+conv_fac = 1e-15*12 #PgC * 12 months per year, days per month comes later
 lat = np.arange(-89.5,90,1)
 lon = np.arange(-179.5,180,1)
 A = global_grid_area(lat,lon)
@@ -75,65 +77,11 @@ def aggregate_flux(ID=None, gridded_flux_filename='', mask_filename='', region_f
 
     return
 
-
-
-# fluxes = {}#dict.fromkeys(expt_names)
-# for expt in expt_names:#fluxes.keys():
-#     fluxes[expt] = dict.fromkeys(group_names)
-#     for gp in group_names:
-#         print( gp+': '+expt)
-#         fluxes[expt][gp] = {}
-        
-#         fl = f'{gridded_flux_dir}/{gp}_gridded_fluxes_{expt}.nc4'
-#         if(os.path.exists(fl)):
-#             fluxes[expt][gp]['present'] = True
-#             with Dataset(fl,'r') as fid:
-#                 if gp == 'EnsStd':
-#                     land = fid['land_flux'][:]**2
-#                     ocn = fid['ocean_flux'][:]**2
-#                 else:
-#                     land = fid['land_flux'][:]
-#                     ocn = fid['ocean_flux'][:]
-#                 dates = np.array([dt.datetime(*c) for c in fid['calendar_components'][:]])
-#                 date_ind_start = np.where([(d >= dt.datetime(2015,1,1)) for d in dates])[0][0]
-#                 date_ind_end = np.where([(d < dt.datetime(2024,1,1)) for d in dates])[0][-1]
-#                 fluxes[expt][gp]['flux'] = np.nan*np.ones((date_ind_end-date_ind_start+1,n_reg))
-#             #if np.ma.isMaskedArray(land): land[land.mask] = np.nan
-#             #if np.ma.isMaskedArray(ocn): ocn[ocn.mask] = np.nan
-#             for ireg,reg in enumerate(reg_names):
-#                 fluxes[expt][gp]['flux'][:,ireg] = np.array([np.nansum((land[it]*mask[reg]['land_water'][0]+ocn[it]*mask[reg]['land_water'][1])*A*mask[reg]['mask'])*conv_fac for it in range(date_ind_start,date_ind_end+1)])
-#             fluxes[expt][gp]['flux'] *= n_days[:date_ind_end-date_ind_start+1,None]
-#         else:
-#             fluxes[expt][gp]['present'] = False
-
-#         if(fluxes[expt][gp]['present']):
-#             fid = Dataset(f'{region_flux_dir}/{gp}_region_fluxes_{expt}.nc4','w')
-#             fid.createDimension('n_months',fluxes[expt][gp]['flux'].shape[0])
-#             fid.createDimension('n_regions',len(reg_names))
-#             names = np.empty(len(reg_names),'O')
-#             for i,n in enumerate(reg_names):
-#                 names[i] = ''.join(n)
-#             fid.createVariable('region_names',str,'n_regions')
-#             fid['region_names'][:] = names[:]
-#             fid.createVariable('region_area','f8','n_regions')
-#             fid['region_area'][:] = np.array([mask[reg]['area'] for reg in reg_names])
-#             fid['region_area'].units = 'm2'
-#             #var = fid.createVariable('land','f4',('n_months','n_regions'),fill_value=nan)
-#             var = fid.createVariable('flux','f4',('n_months','n_regions'),fill_value=np.nan)
-#             if gp == 'EnsStd':
-#                 var[:] = np.sqrt(np.array(fluxes[expt][gp]['flux'][:]))
-#             else:
-#                 var[:] = np.array(fluxes[expt][gp]['flux'][:])
-#             var.units = 'PgC per year'
-#             var.start = 'Jan 2015'
-#             var.time_unit = 'monthly'
-#             fid.close()
-
 if __name__ == '__main__':
 
-    gridded_flux_dir = '/Users/seancrowell/Google Drive/My Drive/oco_iav/v11/OCO2_v11MIP_gridded_fluxes_all_20251113/'
-    mask_name = '/Users/seancrowell/Google Drive/My Drive/oco_iav/masks/t3_igbp_regions.nc4'
-    region_flux_dir = f'/Users/seancrowell/Google Drive/My Drive/oco_iav/v11/{mask_name.split("/")[-1].split(".nc4")[0]}'
+    gridded_flux_dir = './gridded_fluxes/'
+    mask_name = sys.argv[1]#'/Users/seancrowell/Google Drive/My Drive/oco_iav/masks/t3_regions.nc4'
+    region_flux_dir = f'./v11/{mask_name.split("/")[-1].split("_regions.nc4")[0]}_region_fluxes'
     os.makedirs(region_flux_dir, exist_ok=True)
 
     files = glob.glob(f'{gridded_flux_dir}/*gridded_fluxes*.nc4')

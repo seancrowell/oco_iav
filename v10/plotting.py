@@ -97,6 +97,7 @@ styles['Ames'] = ['c','blue','-',2]
 styles['NTFVAR'] = ['g','blue','-',2]
 styles['EnsMean'] = ['black','black','-',5]
 styles['WOMBAT-GC'] = ['cornflowerblue','blue','-',2]
+styles['WOMBAT'] = ['cornflowerblue','blue','-',2]
 styles['CTE-FMI'] = ['dodgerblue','blue','-',2]
 styles['CT-MP'] = ['tab:orange','red','-',2]
 
